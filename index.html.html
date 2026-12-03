@@ -1,0 +1,478 @@
+<title>介護者セルフチェック</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+
+<style>
+:root {
+  --bg: #F7F4F0; --surface: #FFFFFF; --fg: #263530; --muted: #627870;
+  --accent: #5D9179; --accent-bg: #EAF3EE; --accent-dark: #3D6B55;
+  --amber: #A86C2C; --amber-bg: #FBF0E4; --border: #DDD5CA;
+  --shadow: 0 1px 8px rgba(30,50,40,0.07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #192620; --surface: #202F28; --fg: #E2D9D0; --muted: #8FA89F;
+    --accent: #6FAF8E; --accent-bg: #1A3028; --accent-dark: #A5CDB8;
+    --amber: #C98E4A; --amber-bg: #2A1E0F; --border: #2E3F37;
+    --shadow: 0 1px 8px rgba(0,0,0,0.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #192620; --surface: #202F28; --fg: #E2D9D0; --muted: #8FA89F;
+  --accent: #6FAF8E; --accent-bg: #1A3028; --accent-dark: #A5CDB8;
+  --amber: #C98E4A; --amber-bg: #2A1E0F; --border: #2E3F37;
+  --shadow: 0 1px 8px rgba(0,0,0,0.3); color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: 'Noto Sans JP', sans-serif; font-size: 15px; line-height: 1.8; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px;
+}
+
+.wrap { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); padding: 36px 32px; text-align: center;
+}
+.eyebrow {
+  display: inline-block; font-size: 11px; letter-spacing: 0.14em;
+  font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 14px;
+}
+.hero h1 {
+  font-family: 'Noto Sans JP', sans-serif; font-size: clamp(18px, 3.5vw, 24px);
+  font-weight: 600; line-height: 1.65; margin: 0 0 14px; text-wrap: balance;
+}
+.hero-sub { font-size: 13.5px; color: var(--muted); line-height: 1.9; margin: 0 auto 16px; max-width: 480px; }
+.disclaimer-top {
+  font-size: 11.5px; color: var(--muted); background: var(--bg);
+  border-radius: 8px; padding: 10px 14px; line-height: 1.8;
+  margin: 0 auto; max-width: 480px; text-align: left;
+}
+
+/* Emergency note */
+.emergency-note {
+  background: var(--amber-bg); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 20px; font-size: 12.5px; color: var(--fg); line-height: 1.9;
+}
+.emergency-note strong { color: var(--amber); }
+
+/* Sticky counter — sections 1-3 only */
+.sticky-counter {
+  position: sticky; top: max(8px, env(safe-area-inset-top, 8px)); z-index: 20;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 50px;
+  padding: 10px 22px; display: flex; align-items: center; justify-content: center;
+  gap: 8px; box-shadow: 0 2px 16px rgba(30,50,40,0.12);
+}
+.counter-num { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
+.counter-label { font-size: 13px; color: var(--muted); }
+
+/* Section card */
+.card {
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.card-head {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start;
+  gap: 14px; padding: 22px 28px 18px; border-bottom: 1px solid var(--border);
+}
+.num-pill {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 3px;
+}
+.num-pill.g { background: var(--accent-bg); color: var(--accent-dark); }
+.num-pill.a { background: var(--amber-bg); color: var(--amber); }
+.head-title { font-family: 'Noto Sans JP', sans-serif; font-size: clamp(17px, 3vw, 20px); font-weight: 700; margin: 0 0 4px; line-height: 1.5; }
+.head-desc { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.7; }
+.tally { font-size: 12px; color: var(--muted); padding-top: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tally strong { color: var(--accent); font-weight: 700; }
+
+/* Check items */
+.item {
+  display: flex; align-items: flex-start; gap: 14px; padding: 14px 28px;
+  border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.item:last-child { border-bottom: none; }
+.item:hover, .item:focus-visible { background: var(--accent-bg); outline: none; }
+.item.on { background: var(--accent-bg); }
+.box {
+  width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--border);
+  background: var(--bg); flex-shrink: 0; margin-top: 3px; display: flex;
+  align-items: center; justify-content: center; transition: background 0.18s, border-color 0.18s;
+}
+.item.on .box { background: var(--accent); border-color: var(--accent); }
+.box svg { opacity: 0; transform: scale(0.5) rotate(-10deg); transition: opacity 0.18s, transform 0.18s; }
+.item.on .box svg { opacity: 1; transform: scale(1) rotate(0deg); }
+.item-text { font-size: 14px; line-height: 1.8; flex: 1; min-width: 0; transition: color 0.18s; }
+.item.on .item-text { color: var(--muted); }
+.badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 9px;
+  border-radius: 999px; background: var(--accent-bg); color: var(--accent-dark);
+  flex-shrink: 0; align-self: center;
+}
+
+/* Result button */
+.result-btn-wrap { display: flex; justify-content: center; }
+.result-btn {
+  background: var(--accent); color: #fff; border: none; border-radius: 50px;
+  padding: 15px 36px; font-family: 'Noto Sans JP', sans-serif; font-size: 15px;
+  font-weight: 700; cursor: pointer; letter-spacing: 0.03em;
+  transition: opacity 0.15s, transform 0.15s; display: flex; align-items: center; gap: 8px;
+}
+.result-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.result-btn:active { opacity: 1; transform: none; }
+
+/* Result box */
+.result {
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); padding: 32px 28px; flex-direction: column;
+  align-items: center; gap: 20px; display: none;
+}
+.result.show { display: flex; }
+.res-count { font-family: 'Noto Sans JP', sans-serif; font-size: 15px; color: var(--muted); margin: 0; }
+.res-count span { font-size: 32px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.res-title {
+  font-family: 'Noto Sans JP', sans-serif; font-size: clamp(16px, 3vw, 20px);
+  font-weight: 600; margin: 0; line-height: 1.6; text-wrap: balance; text-align: center;
+}
+.res-body { font-size: 14px; color: var(--muted); line-height: 1.9; margin: 0; max-width: 480px; text-align: center; }
+.quote {
+  background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0;
+  padding: 16px 20px; font-size: 14px; color: var(--fg); line-height: 1.9;
+  text-align: left; width: 100%; white-space: pre-line;
+}
+
+/* CTA box */
+.cta-box {
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--border);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.cta-head { background: var(--accent-bg); padding: 20px 28px; border-bottom: 1px solid var(--border); }
+.cta-head-title { font-family: 'Noto Sans JP', sans-serif; font-size: clamp(18px, 3.5vw, 22px); font-weight: 700; margin: 0; line-height: 1.6; text-wrap: balance; }
+.cta-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
+.cta-lead { font-size: 14px; line-height: 1.9; margin: 0; }
+.cta-pains {
+  background: var(--bg); border-radius: 12px; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cta-pain { font-size: 14px; line-height: 1.7; }
+.cta-pain::before { content: "・"; color: var(--accent); margin-right: 2px; }
+.cta-exp { font-size: 14px; line-height: 1.9; margin: 0; }
+.cta-list-label { font-size: 13px; font-weight: 700; color: var(--accent-dark); margin: 0 0 8px; }
+.cta-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cta-list li { font-size: 14px; line-height: 1.7; padding-left: 20px; position: relative; }
+.cta-list li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-size: 12px; top: 3px; }
+
+/* Benefit section */
+.benefit-section {
+  border-top: 1px solid var(--border); padding-top: 18px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.benefit-label { font-size: 13px; font-weight: 700; color: var(--accent-dark); margin: 0; }
+.benefit-cards {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.benefit-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--accent-bg); border-radius: 10px; padding: 13px 16px;
+  font-size: 14px; line-height: 1.7; color: var(--fg); text-align: left;
+}
+.benefit-num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--accent);
+  color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.benefit-note { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 0; }
+
+.cta-closing {
+  font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 600;
+  line-height: 1.8; margin: 0; text-align: center; color: var(--accent-dark);
+}
+.cta-emphasis {
+  font-family: 'Noto Sans JP', sans-serif; font-size: clamp(20px, 4.5vw, 26px);
+  font-weight: 700; line-height: 1.6; margin: 0; text-align: center;
+  color: var(--accent-dark); text-wrap: balance;
+}
+.cta-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cta-btn {
+  display: inline-block; background: var(--accent); color: #fff; border-radius: 50px;
+  padding: 15px 32px; font-size: 15px; font-weight: 700; letter-spacing: 0.03em;
+  cursor: pointer; text-decoration: none; transition: opacity 0.15s, transform 0.15s;
+  text-align: center;
+}
+.cta-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.cta-paid-note { font-size: 11.5px; color: var(--muted); text-align: center; }
+
+/* Footer */
+.foot { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.9; padding: 4px 0; }
+.reset-btn {
+  background: none; border: 1px solid var(--border); border-radius: 50px;
+  padding: 8px 20px; font-family: 'Noto Sans JP', sans-serif; font-size: 12px;
+  color: var(--muted); cursor: pointer; transition: background 0.15s; display: inline-block; margin-top: 8px;
+}
+.reset-btn:hover { background: var(--border); }
+
+@media (max-width: 520px) {
+  body { padding-block: 20px; font-size: 14px; }
+  .wrap { gap: 16px; }
+  .hero { padding: 28px 20px; }
+  .card-head, .item { padding-left: 20px; padding-right: 20px; }
+  .result, .cta-body { padding: 24px 20px; }
+  .cta-head { padding: 18px 20px; }
+  .benefit-cards { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box, .box svg, .result-btn, .cta-btn { transition: none; }
+}
+</style>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="eyebrow">介護者セルフチェック</span>
+    <h1>今の自分の状態を、正直に確認してみましょう</h1>
+    <p class="hero-sub">在宅で認知症の家族を支えているあなたへ。これはテストではありません。<br>「今の自分」を知るための、小さな確認の時間です。</p>
+    <p class="disclaimer-top">このチェックシートは医療・福祉の診断ではありません。一つでも気になる項目があれば、自分の心と体にも目を向けてみてください。</p>
+  </div>
+
+  <!-- Emergency note (冒頭) -->
+  <div class="emergency-note">
+    <strong>困ったときはひとりで抱え込まないでください。</strong><br>
+    自分や親の安全を守れないと感じる場合は、すぐにご相談を。<br>
+    <strong>地域包括支援センター</strong>（介護の総合相談窓口・無料）／差し迫った危険がある場合は <strong>110番・119番</strong><br>
+    心身の不調が続く場合は、かかりつけ医や医療機関にもご相談ください。
+  </div>
+
+  <!-- Sticky counter（セクション①〜③のみ集計） -->
+  <div class="sticky-counter">
+    <span class="counter-num" id="cnum">0</span>
+    <span class="counter-label" id="clabel">項目　まだチェックしていません</span>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num-pill g">1</div>
+      <div>
+        <p class="head-title">今の疲れ度チェック</p>
+        <p class="head-desc">この1〜2週間で、当てはまるものに印をつけてください</p>
+      </div>
+      <div class="tally"><strong id="t1">0</strong>&thinsp;/ 10</div>
+    </div>
+    <div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">夜、眠りについても数時間後に目が覚めてしまう</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">親の顔を見るだけで、ため息が出ることがある</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">介護以外のことを楽しめなくなった</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「誰かに代わってほしい」と思うことがある</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">外出中も、ずっと親のことが頭から離れない</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">毎日がひたすら「こなすだけ」になっている</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">誰かと話す機会が、以前に比べて減った</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「少し休もう」と思っても、罪悪感が邪魔をする</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">自分の体の不調を後回しにしている（病院に行けていないなど）</div></div>
+      <div class="item" data-s="1" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「自分が倒れたらどうなるんだろう」と不安になることがある</div></div>
+    </div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num-pill a">2</div>
+      <div>
+        <p class="head-title">「限界」のサインチェック</p>
+        <p class="head-desc">正直に確認してください。これを感じることは、あなたが弱いからではありません</p>
+      </div>
+      <div class="tally"><strong id="t2">0</strong>&thinsp;/ 8</div>
+    </div>
+    <div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">つい声を荒げてしまったことがある</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「もう介護したくない」と思ったことがある</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">理由なく涙が出ることがある</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">体がだるくて、朝起き上がるのが辛い日がある</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">誰にも相談できず、一人で全部抱えている</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">介護のことを考えると、胸が苦しくなる感覚がある</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">以前は好きだった人と会うことを避けるようになった</div></div>
+      <div class="item" data-s="2" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「逃げ出したい」と思いながらも、逃げられないでいる</div></div>
+    </div>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num-pill g">3</div>
+      <div>
+        <p class="head-title">「休んでいい」と気づくためのチェック</p>
+        <p class="head-desc">介護する人にも、休息が必要なタイミングがあります</p>
+      </div>
+      <div class="tally"><strong id="t3">0</strong>&thinsp;/ 5</div>
+    </div>
+    <div>
+      <div class="item" data-s="3" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">1週間以上、自分だけの時間がまったくない</div></div>
+      <div class="item" data-s="3" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">ぐっすり眠れた夜が、この1週間なかった</div></div>
+      <div class="item" data-s="3" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「少しだけでも、一人になりたい」と思ったことがある</div></div>
+      <div class="item" data-s="3" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">自分のことを後回しにし続けている（美容院、病院、趣味など）</div></div>
+      <div class="item" data-s="3" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">「施設に一時的に預ける」という選択肢を、頭の中で考えたことがある</div></div>
+    </div>
+  </div>
+
+  <!-- Result button -->
+  <div class="result-btn-wrap">
+    <button class="result-btn" onclick="showResult()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="white" stroke-width="1.5"/><path d="M8 5v4M8 11v.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      チェック結果を見る
+    </button>
+  </div>
+
+  <!-- Result box -->
+  <div class="result" id="res">
+    <p class="res-count">気になった項目：<span id="rnum">0</span> 個</p>
+    <p class="res-title" id="rt"></p>
+    <p class="res-body" id="rb"></p>
+    <div class="quote" id="rq"></div>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="num-pill g">4</div>
+      <div>
+        <p class="head-title">次の一歩チェック</p>
+        <p class="head-desc">小さな一歩でかまいません。「できそう」と思えるものに印をつけてください</p>
+      </div>
+      <div class="tally"><strong id="t4">0</strong>&thinsp;/ 5</div>
+    </div>
+    <div>
+      <div class="item" data-s="4" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">今日、自分の疲れを言葉にしてみる（日記でも、独り言でも）</div><span class="badge">今日</span></div>
+      <div class="item" data-s="4" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">ケアマネジャーに「最近しんどい」と話してみる</div><span class="badge">今週</span></div>
+      <div class="item" data-s="4" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">ショートステイ（短期入所）について一度、相談してみる</div><span class="badge">今週</span></div>
+      <div class="item" data-s="4" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">家族の中で誰か一人に「手伝ってほしい」と話す</div><span class="badge">今週</span></div>
+      <div class="item" data-s="4" role="checkbox" aria-checked="false" tabindex="0" onclick="tap(this)" onkeydown="kd(event,this)"><div class="box"><svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 3.5L4 7L10 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">地域包括支援センターの電話番号を調べておく</div><span class="badge">今日</span></div>
+    </div>
+  </div>
+
+  <!-- CTA box -->
+  <div class="cta-box">
+    <div class="cta-head">
+      <p class="cta-head-title">今の自分の気持ちに、気づくことができましたか？</p>
+    </div>
+    <div class="cta-body">
+      <p class="cta-lead">チェックがいくつ付いたかよりも、大切なことがあります。<br>それは、あなた自身が今、何に苦しんでいるのかということです。</p>
+      <div class="cta-pains">
+        <p class="cta-pain">休みたい。でも休めない。</p>
+        <p class="cta-pain">誰かに頼りたい。でも親が嫌がる。</p>
+        <p class="cta-pain">施設に預けても、心配で心が休まらない。</p>
+      </div>
+      <p class="cta-exp">私は約20年の介護経験の中で、さまざまなご家族と出会ってきました。<br>介護するあなたにも、自分のための時間があっていいのです。<br>そんなあなたに向けて、私の現場経験と、今の自分にもできることを記事にまとめました。</p>
+
+      <!-- 購入者特典 -->
+      <div class="benefit-section">
+        <p class="benefit-label">購入者特典：4つの実践シート</p>
+        <div class="benefit-cards">
+          <div class="benefit-card"><span class="benefit-num">1</span>介護疲れの振り返りシート</div>
+          <div class="benefit-card"><span class="benefit-num">2</span>介護のつらさを伝えるための相談準備シート</div>
+          <div class="benefit-card"><span class="benefit-num">3</span>施設職員に伝えておきたい「私の親について」シート</div>
+          <div class="benefit-card"><span class="benefit-num">4</span>自分のためのお休み計画シート</div>
+        </div>
+        <p class="benefit-note">すべてを一度に実践する必要はありません。今のあなたにできそうなことから、一つずつ始めてみてください。</p>
+      </div>
+
+      <p class="cta-closing">あなたの介護生活を少しでも楽にするために、<br>まずは何ができるのか、一緒に考えてみませんか？</p>
+      <p class="cta-emphasis">介護するあなたの人生も、大切にしてほしい。</p>
+      <div class="cta-btn-wrap">
+        <a class="cta-btn" href="#" onclick="return false;">記事の内容・購入者特典を見る&ensp;→</a>
+        <p class="cta-paid-note">※有料記事です。移動先で価格をご確認いただけます。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    このチェックシートは医療・福祉の診断ではありません。<br>
+    <button class="reset-btn" onclick="reset()">チェックをリセットする</button>
+  </div>
+
+</div>
+
+<script>
+let cnt = {1:0,2:0,3:0,4:0};
+let resultShown = false;
+
+function tap(el) {
+  const s = el.dataset.s;
+  const on = el.classList.toggle('on');
+  el.setAttribute('aria-checked', on ? 'true' : 'false');
+  cnt[s] += on ? 1 : -1;
+  document.getElementById('t'+s).textContent = cnt[s];
+  updateCounter();
+  if (resultShown && (s === '1' || s === '2' || s === '3')) updateResultSilent();
+}
+
+function kd(e, el) {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(el); }
+}
+
+function updateCounter() {
+  const score = cnt[1]+cnt[2]+cnt[3];
+  document.getElementById('cnum').textContent = score;
+  document.getElementById('clabel').textContent = score === 0
+    ? '項目　まだチェックしていません'
+    : '項目 当てはまりました（①〜③）';
+}
+
+function getMessages(score) {
+  if (score === 0) {
+    return {
+      title: '今日もよく頑張っています',
+      body: 'どれも当てはまらなかったとしても、在宅で介護を続けているあなたの毎日は、決して楽ではないはずです。疲れは知らないうちに積み重なることがあります。自分の変化に気づいていてください。',
+      quote: '介護を続けているというだけで、それはすでに十分な頑張りです。\n無理をしていないか、ときどき自分に問いかけてみてください。'
+    };
+  }
+  return {
+    title: 'あなたの気持ちに、気づくことができました',
+    body: score + '個の項目が気になりましたね。チェックの数で疲れの深刻さを判断することはできません。一つでも気になる項目があれば、自分の心と体にも目を向けてみてください。その気持ちに気づけたことが、まず一歩です。',
+    quote: '大丈夫ですよ。ゆっくり休んでください。\nあなたが少し休むことは、逃げることではありません。'
+  };
+}
+
+function showResult() {
+  const score = cnt[1]+cnt[2]+cnt[3];
+  const box = document.getElementById('res');
+  const m = getMessages(score);
+  document.getElementById('rnum').textContent = score;
+  document.getElementById('rt').textContent = m.title;
+  document.getElementById('rb').textContent = m.body;
+  document.getElementById('rq').textContent = m.quote;
+  box.classList.add('show');
+  resultShown = true;
+  box.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function updateResultSilent() {
+  const score = cnt[1]+cnt[2]+cnt[3];
+  const m = getMessages(score);
+  document.getElementById('rnum').textContent = score;
+  document.getElementById('rt').textContent = m.title;
+  document.getElementById('rb').textContent = m.body;
+  document.getElementById('rq').textContent = m.quote;
+}
+
+function reset() {
+  document.querySelectorAll('.item.on').forEach(el => {
+    el.classList.remove('on');
+    el.setAttribute('aria-checked','false');
+  });
+  cnt = {1:0,2:0,3:0,4:0};
+  for(let s=1;s<=4;s++) document.getElementById('t'+s).textContent = 0;
+  updateCounter();
+  document.getElementById('res').classList.remove('show');
+  resultShown = false;
+}
+</script>
